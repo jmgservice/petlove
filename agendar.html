@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agendar horário — PETLOVE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--g:#32845B;--gd:#27694a;--gl:#E8F3EC;--cr:#FAF7F0;--w:#fff;--br:#39332F;--br60:#6d655d;--o:#F2A65A;--line:#e7e1d4;--bad:#b3341f;--wa:#1e7f48;--r:18px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cr);color:var(--br);font-family:'DM Sans',system-ui,sans-serif;line-height:1.6;padding:0 20px 60px}
+h1,h2,h3{font-family:'Fraunces',Georgia,serif;line-height:1.15;margin:0}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:3px solid var(--o);outline-offset:2px}
+.wrap,.topbar{max-width:640px;margin:0 auto}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:22px 0 30px}
+.brand{display:flex;align-items:center;gap:8px;font:700 1.4rem 'Fraunces',Georgia,serif;color:var(--g)}
+.back-site{display:inline-flex;align-items:center;gap:6px;color:var(--br60);font-size:.9rem;font-weight:700}
+.back-site:hover{color:var(--g)}
+.back-site svg{width:16px;height:16px}
+h1{font-size:clamp(1.8rem,5vw,2.4rem);text-transform:uppercase;margin-bottom:8px}
+.sub{color:var(--br60);margin:0 0 28px}
+.step{display:none}
+.step.is-active{display:block}
+
+label,.lbl{display:block;font-size:.85rem;font-weight:700;color:var(--br60);margin-bottom:6px}
+input,select,textarea,.field{width:100%;padding:12px 14px;border:1.5px solid #d9d2c3;border-radius:12px;background:var(--w);color:var(--br);font:inherit;margin-bottom:16px}
+textarea{resize:vertical}
+input:focus,select:focus,textarea:focus{border-color:var(--g)}
+.grp{font-size:1.1rem;color:var(--g);border-bottom:1px solid var(--line);padding-bottom:6px;margin:26px 0 16px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.note{font-size:.9rem;color:var(--br60);margin:0 0 16px}
+#formErr{color:var(--bad);font-size:.9rem;min-height:1.3em;margin:0 0 10px}
+
+.tabs{display:flex;gap:8px;margin-bottom:20px}
+.tab{flex:1;padding:11px;border:1.5px solid #d9d2c3;border-radius:99px;background:var(--w);color:var(--br);font:700 .9rem 'DM Sans',sans-serif;cursor:pointer}
+.tab:hover{border-color:var(--g)}
+.tab.is-active{background:var(--g);border-color:var(--g);color:#fff}
+.hint{display:none;background:var(--gl);border-radius:12px;padding:12px 16px;font-size:.9rem;margin:0 0 16px}
+.hint.show{display:block}
+.card-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.svc{display:flex;flex-direction:column;align-items:flex-start;gap:10px;text-align:left;padding:16px;border:1.5px solid var(--line);border-radius:14px;background:var(--w);color:var(--br);font:inherit;cursor:pointer}
+.svc:hover{border-color:var(--g)}
+.svc.is-suggested{border-color:var(--o);box-shadow:0 0 0 2px var(--o)}
+.svc__name{font-weight:700}
+.badge{display:inline-block;font-size:.75rem;font-weight:700;padding:3px 10px;border-radius:99px}
+.badge--site{background:var(--gl);color:var(--gd)}
+.badge--whatsapp{background:#fbe6cc;color:#7a4a12}
+
+.back{background:none;border:0;padding:0;margin-bottom:20px;color:var(--g);font:700 .9rem 'DM Sans',sans-serif;cursor:pointer}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
+.slot{padding:10px 6px;text-align:center;border:1.5px solid #d9d2c3;border-radius:12px;background:var(--w);color:var(--br);font:700 .95rem 'DM Sans',sans-serif;cursor:pointer}
+.slot:hover:not(:disabled){border-color:var(--g)}
+.slot small{display:block;font-weight:400;font-size:.75rem;color:var(--br60)}
+.slot.is-selected{background:var(--g);border-color:var(--g);color:#fff}
+.slot.is-selected small{color:#fff}
+.slot.is-full{opacity:.45;cursor:not-allowed;text-decoration:line-through}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:15px;border:0;border-radius:99px;font:700 .9rem 'DM Sans',sans-serif;cursor:pointer;transition:background .2s}
+.btn--primary{background:var(--g);color:#fff}
+.btn--primary:hover:not(:disabled){background:var(--gd)}
+.btn--primary:disabled{opacity:.45;cursor:not-allowed}
+.btn--whatsapp{background:var(--wa);color:#fff}
+.btn--whatsapp:hover{background:#17653a}
+.btn--ghost{background:transparent;color:var(--g);box-shadow:inset 0 0 0 2px var(--g)}
+.btn--ghost:hover{background:var(--gl)}
+.btn--ghost.is-copied{color:var(--gd);background:var(--gl)}
+.stack-gap{margin-bottom:12px}
+.notice{background:var(--gl);border-radius:var(--r);padding:16px 18px;font-size:.92rem;margin-bottom:20px}
+
+
+.confirm,.notify-owner{background:var(--w);border:1px solid var(--line);border-radius:var(--r);padding:24px;text-align:center}
+.confirm h2{color:var(--g);font-size:1.5rem;margin-bottom:10px}
+.notify-owner{margin-top:20px}
+.again{margin-top:12px}
+.notify-owner h3{font-size:1.1rem;color:var(--g);margin-bottom:6px}
+.notify-owner p{color:var(--br60);font-size:.92rem;margin:0 0 16px}
+.waiting-badge{display:inline-flex;align-items:center;gap:8px;background:#fbe6cc;color:#7a4a12;font-size:.8rem;font-weight:700;padding:6px 14px;border-radius:99px;margin-bottom:16px}
+.waiting-badge__dot{width:8px;height:8px;border-radius:50%;background:var(--o);animation:pulse-dot 1.4s ease-in-out infinite}
+@keyframes pulse-dot{0%,100%{opacity:.35}50%{opacity:1}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media(max-width:480px){.card-grid,.row2{grid-template-columns:1fr}.slots{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a href="index.html" class="brand" aria-label="PETLOVE — página inicial">
+    <svg width="30" height="30" viewBox="0 0 32 32" fill="#32845B" aria-hidden="true"><ellipse cx="9" cy="12" rx="3.2" ry="4.2"/><ellipse cx="23" cy="12" rx="3.2" ry="4.2"/><ellipse cx="15" cy="7" rx="3" ry="4"/><ellipse cx="17" cy="7" rx="3" ry="4"/><path d="M16 14c-5 0-9 4-9 8 0 3 2 5 5 5 2 0 3-1 4-1s2 1 4 1c3 0 5-2 5-5 0-4-4-8-9-8z"/></svg>PETLOVE
+  </a>
+  <a href="index.html" class="back-site">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+    Voltar ao site
+  </a>
+</div>
+
+<div class="wrap">
+  <h1>Agendar horário</h1>
+  <p class="sub">Banho, tosa e cuidados do dia a dia você agenda direto aqui. Outros serviços são combinados pelo WhatsApp.</p>
+
+  <!-- ETAPA 1: animal + serviço -->
+  <div class="step is-active" id="step-service">
+    <span class="lbl" id="tabsLabel">Tipo de animal</span>
+    <div class="tabs" id="tabs" role="group" aria-labelledby="tabsLabel"></div>
+    <p class="hint" id="hint"></p>
+    <div class="card-grid" id="serviceList"></div>
+  </div>
+
+  <!-- ETAPA 2a: agendamento no site (data + horário + dados) -->
+  <div class="step" id="step-site">
+    <button class="back" type="button" data-back>&larr; Trocar serviço</button>
+    <span class="lbl">Serviço selecionado</span>
+    <div class="field" id="siteServiceLabel"></div>
+
+    <label for="date">Data</label>
+    <input type="date" id="date">
+    <div id="slotsWrap"></div>
+
+    <h3 class="grp">Dados do tutor</h3>
+    <label for="name">Nome completo</label>
+    <input type="text" id="name" autocomplete="name">
+    <label for="phone">Telefone/WhatsApp</label>
+    <input type="tel" id="phone" inputmode="tel" placeholder="(00) 00000-0000" autocomplete="tel">
+
+    <h3 class="grp">Dados do pet</h3>
+    <label for="pet">Nome do pet</label>
+    <input type="text" id="pet">
+    <div class="row2">
+      <div><label for="raca">Raça</label><input type="text" id="raca" placeholder="Sem raça definida? Escreva SRD"></div>
+      <div><label for="porte">Porte</label>
+        <select id="porte"><option value="">Selecione</option><option>Pequeno</option><option>Médio</option><option>Grande</option></select>
+      </div>
+    </div>
+    <label for="obs">Observações (opcional)</label>
+    <textarea id="obs" rows="3" placeholder="Comportamento, necessidades especiais, preferências…"></textarea>
+
+    <p id="formErr" role="alert"></p>
+    <button class="btn btn--primary" type="button" id="confirmBtn" disabled>Confirmar agendamento</button>
+  </div>
+
+  <!-- ETAPA 2b: serviço combinado pelo WhatsApp -->
+  <div class="step" id="step-whatsapp">
+    <button class="back" type="button" data-back>&larr; Trocar serviço</button>
+    <div class="notice">Esse serviço depende da necessidade do seu pet, então o horário e o valor são combinados direto com a equipe pelo WhatsApp.</div>
+    <a class="btn btn--whatsapp" id="waLink" target="_blank" rel="noopener">Continuar no WhatsApp</a>
+  </div>
+
+  <!-- ETAPA 3: aguardando confirmação da equipe -->
+  <div class="step" id="step-waiting">
+    <div class="confirm">
+      <span class="waiting-badge"><span class="waiting-badge__dot"></span>Aguardando confirmação da equipe</span>
+      <h2>Recebemos sua solicitação</h2>
+      <p>Seu horário fica reservado até a nossa equipe confirmar pelo WhatsApp.</p>
+    </div>
+    <div class="notify-owner">
+      <h3>Envie seu agendamento</h3>
+      <p>Mande os dados pelo WhatsApp para a equipe confirmar o seu horário.</p>
+      <a class="btn btn--whatsapp" id="bookingWhatsappLink" target="_blank" rel="noopener">Enviar agendamento pelo WhatsApp</a>
+      <button class="btn btn--ghost again" type="button" id="againBtn">Fazer outro agendamento</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+ * CONFIGURAÇÃO DA PETLOVE — único lugar com dados do cliente.
+ * ========================================================= */
+const CONFIG = {
+  empresaNome: 'PETLOVE',
+  whatsapp: '5511999999999' // número da loja (mesmo do index.html) — troque pelo real
+};
+
+/* Funcionamento (igual ao rodapé do site): seg a sex 8h–18h, sáb 8h–14h, domingo fechado.
+ * Cada horário é o INÍCIO do atendimento. */
+const TODOS_HORARIOS = ['08:00','09:00','10:00','11:00','13:00','14:00','15:00','16:00','17:00'];
+const VAGAS_POR_HORARIO = 2;
+function horariosDoDia(diaSemana){
+  if (diaSemana === 0) return [];                          // domingo
+  if (diaSemana === 6) return TODOS_HORARIOS.filter(h => h < '14:00'); // sábado
+  return TODOS_HORARIOS;
+}
+
+/* Serviços. "channel: 'site'" agenda aqui; "whatsapp" é combinado com a equipe.
+ */
+const ANIMAIS = { cachorro: 'Cachorro', gato: 'Gato' };
+const BASE_SERVICOS = [
+  { key:'banho',     name:'Banho',              channel:'site' },
+  { key:'tosa',      name:'Tosa',               channel:'site' },
+  { key:'banhotosa', name:'Banho e tosa',       channel:'site' },
+  { key:'hidr',      name:'Hidratação',         channel:'site' },
+  { key:'unha',      name:'Corte de unhas',     channel:'site' },
+  { key:'ouvido',    name:'Limpeza de ouvidos', channel:'site' },
+  { key:'outros',    name:'Outros cuidados',    channel:'whatsapp' }
+];
+const SERVICES = Object.keys(ANIMAIS).flatMap(a => BASE_SERVICOS.map(s => ({ ...s, id: a + '-' + s.key, animal: a })));
+
+/* =========================================================
+ * MOCK DE BACKEND (localStorage).
+ * Atenção: localStorage fica só no aparelho de cada cliente, então
+ * um horário lotado por um cliente NÃO some para outro aparelho.
+ * Em produção, troque por um banco compartilhado que revalide a vaga
+ * no servidor para evitar overbooking de verdade.
+ * ========================================================= */
+const $ = (s, r = document) => r.querySelector(s);
+const store = {
+  get:(k,d)=>{ try{ return JSON.parse(localStorage.getItem(k)) ?? d }catch(e){ return d } },
+  set:(k,v)=>{ try{ localStorage.setItem(k, JSON.stringify(v)) }catch(e){} }
+};
+const getAppointments = () => store.get('pl_appointments', []);
+const saveAppointment = a => store.set('pl_appointments', [...getAppointments(), a]);
+// "aguardando_confirmacao" já reserva a vaga, para dois clientes não fecharem o mesmo horário
+// enquanto a equipe ainda não confirmou.
+const countBooked = (date, slotTime) => getAppointments()
+  .filter(a => a.date === date && a.slotTime === slotTime && (a.status === 'confirmado' || a.status === 'aguardando_confirmacao')).length;
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const iso = d => new Date(d.getTime() - d.getTimezoneOffset()*6e4).toISOString().slice(0,10); // data local, não UTC
+const dataBr = s => s.split('-').reverse().join('/');
+const diaDaSemana = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d).getDay(); };
+function proximoDiaAberto(){
+  const d = new Date();
+  for (let i = 0; i < 7; i++){ if (d.getDay() !== 0) break; d.setDate(d.getDate() + 1); }
+  return iso(d);
+}
+
+let state = { animal:'cachorro', service:null, slot:null };
+
+/* serviço escolhido na página inicial (?servico=banho) */
+const pre = new URLSearchParams(location.search).get('servico');
+const preServico = BASE_SERVICOS.find(s => s.key === pre);
+
+/* ---------- Etapa 1: animal + serviço ---------- */
+const tabs = $('#tabs');
+Object.entries(ANIMAIS).forEach(([k, label]) => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'tab'; b.dataset.a = k; b.textContent = label;
+  b.onclick = () => { state.animal = k; renderTabs(); renderServices(); };
+  tabs.appendChild(b);
+});
+function renderTabs(){
+  [...tabs.children].forEach(b => {
+    const on = b.dataset.a === state.animal;
+    b.classList.toggle('is-active', on); b.setAttribute('aria-pressed', on);
+  });
+}
+function renderServices(){
+  const list = $('#serviceList'); list.innerHTML = '';
+  SERVICES.filter(s => s.animal === state.animal).forEach(s => {
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.className = 'svc' + (preServico && s.key === preServico.key ? ' is-suggested' : '');
+    el.innerHTML = `<span class="svc__name">${esc(s.name)}</span><span class="badge badge--${s.channel}">${s.channel === 'site' ? 'Agenda no site' : 'Fala no WhatsApp'}</span>`;
+    el.onclick = () => selectService(s);
+    list.appendChild(el);
+  });
+}
+if (preServico){
+  const h = $('#hint');
+  h.innerHTML = `Escolha o tipo de animal e toque em <b>${esc(preServico.name)}</b> para continuar.`;
+  h.classList.add('show');
+}
+
+function goToStep(id){
+  document.querySelectorAll('.step').forEach(s => s.classList.remove('is-active'));
+  $('#' + id).classList.add('is-active');
+  window.scrollTo({ top: 0 });
+}
+
+function selectService(s){
+  state.service = s;
+  if (s.channel === 'site'){
+    $('#siteServiceLabel').textContent = `${s.name} — ${ANIMAIS[s.animal]}`;
+    const dateInput = $('#date');
+    dateInput.min = iso(new Date());
+    dateInput.value = proximoDiaAberto();
+    dateInput.onchange = renderSlots;
+    $('#formErr').textContent = '';
+    renderSlots();
+    goToStep('step-site');
+  } else {
+    $('#waLink').href = buildWhatsappUrl(s);
+    goToStep('step-whatsapp');
+  }
+}
+
+/* ---------- Etapa 2a: horários ---------- */
+function renderSlots(){
+  const date = $('#date').value;
+  const wrap = $('#slotsWrap');
+  state.slot = null; updateConfirmState();
+  if (!date){ wrap.innerHTML = '<p class="note">Escolha uma data para ver os horários.</p>'; return; }
+  if (date < $('#date').min){ wrap.innerHTML = '<p class="note">Escolha uma data a partir de hoje.</p>'; return; }
+  const horarios = horariosDoDia(diaDaSemana(date));
+  if (!horarios.length){ wrap.innerHTML = '<p class="note">Não abrimos aos domingos. Escolha outra data.</p>'; return; }
+
+  wrap.innerHTML = '<span class="lbl" id="slotsLabel">Horário</span><div class="slots" id="slotsGrid" role="group" aria-labelledby="slotsLabel"></div>';
+  const grid = $('#slotsGrid');
+  const now = new Date(), hoje = date === iso(now), agora = now.getHours()*60 + now.getMinutes();
+  horarios.forEach(t => {
+    const [hh, mm] = t.split(':').map(Number);
+    const passou = hoje && hh*60 + mm <= agora;
+    const vagas = VAGAS_POR_HORARIO - countBooked(date, t);
+    const off = passou || vagas <= 0;
+    const el = document.createElement('button');
+    el.type = 'button'; el.disabled = off;
+    el.className = 'slot' + (off ? ' is-full' : '');
+    el.innerHTML = `${t}<small>${passou ? 'encerrado' : vagas > 0 ? vagas + (vagas === 1 ? ' vaga' : ' vagas') : 'lotado'}</small>`;
+    if (!off) el.onclick = () => {
+      [...grid.children].forEach(c => { c.classList.remove('is-selected'); c.setAttribute('aria-pressed', false); });
+      el.classList.add('is-selected'); el.setAttribute('aria-pressed', true);
+      state.slot = t; updateConfirmState();
+    };
+    grid.appendChild(el);
+  });
+}
+function updateConfirmState(){ $('#confirmBtn').disabled = !state.slot; }
+
+/* dados do último agendamento para preencher nome/telefone */
+const last = store.get('pl_last');
+if (last){ $('#name').value = last.name || ''; $('#phone').value = last.phone || ''; }
+
+$('#confirmBtn').onclick = () => {
+  const date = $('#date').value;
+  const v = id => $('#' + id).value.trim();
+  const err = $('#formErr');
+  if (!v('name') || !v('phone') || !v('pet') || !v('raca') || !v('porte')){ err.textContent = 'Preencha nome, telefone e os dados do pet (nome, raça e porte).'; return; }
+  if (v('phone').replace(/\D/g, '').length < 10){ err.textContent = 'Informe o telefone com DDD.'; return; }
+  err.textContent = '';
+
+  // Revalidação de última hora (o backend real faz isso dentro de uma transação)
+  if (countBooked(date, state.slot) >= VAGAS_POR_HORARIO){
+    err.textContent = 'Esse horário acabou de lotar. Escolha outro.';
+    renderSlots(); return;
+  }
+  const ag = { date, slotTime: state.slot, serviceId: state.service.id, animal: state.service.animal,
+    name: v('name'), phone: v('phone'), pet: v('pet'), raca: v('raca'), porte: v('porte'), obs: v('obs'),
+    status: 'aguardando_confirmacao' };
+  saveAppointment(ag);
+  store.set('pl_last', { name: ag.name, phone: ag.phone });
+  $('#bookingWhatsappLink').href = buildBookingWhatsappUrl(ag);
+  goToStep('step-waiting');
+};
+
+document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => goToStep('step-service'));
+$('#againBtn').onclick = () => {
+  ['pet','raca','porte','obs'].forEach(id => $('#' + id).value = '');
+  state.service = null; state.slot = null;
+  goToStep('step-service');
+};
+
+/* ---------- WhatsApp ---------- */
+const waUrl = linhas => `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(linhas.join('\n'))}`;
+
+function buildBookingWhatsappUrl(p){
+  return waUrl([
+    `Olá! Quero confirmar meu agendamento na ${CONFIG.empresaNome}.`,
+    '',
+    `Tutor: ${p.name}`,
+    `Telefone: ${p.phone}`,
+    `Pet: ${p.pet} (${ANIMAIS[p.animal]}, ${p.raca}, porte ${p.porte.toLowerCase()})`,
+    `Serviço: ${state.service.name}`,
+    `Data: ${dataBr(p.date)}`,
+    `Horário: ${p.slotTime}`,
+    ...(p.obs ? [`Observações: ${p.obs}`] : [])
+  ]);
+}
+function buildWhatsappUrl(s){
+  return waUrl([
+    `Olá! Quero saber mais sobre o serviço "${s.name}" para o meu ${ANIMAIS[s.animal].toLowerCase()}.`,
+    'Poderiam me confirmar disponibilidade e valor?'
+  ]);
+}
+
+renderTabs();
+renderServices();
+</script>
+</body>
+</html>
